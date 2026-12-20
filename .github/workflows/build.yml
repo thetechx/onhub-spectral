@@ -23,6 +23,7 @@ jobs:
           cd source
           ./scripts/feeds update -a
           ./scripts/feeds install -a
+          rm -f package/feeds/luci/luci-app-weechat
           cp ../onhub.config .config
           make defconfig
           grep -Fx 'CONFIG_TARGET_DEVICE_ipq806x_chromium_DEVICE_asus_onhub=y' .config
