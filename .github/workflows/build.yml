@@ -27,8 +27,7 @@ jobs:
           cp ../onhub.config .config
           make defconfig
           grep -E '^(CONFIG_TARGET|CONFIG_PACKAGE_ATH|CONFIG_PACKAGE_MAC80211_DEBUGFS)' .config
-          grep -E '^CONFIG_TARGET_(DEVICE_)?ipq806x_chromium_DEVICE_asus_onhub=y
-          grep -Fx 'CONFIG_PACKAGE_ATH_SPECTRAL=y' .config
+          grep -E '^CONFIG_TARGET_(DEVICE_)?ipq806x_chromium_DEVICE_asus_onhub=y          grep -Fx 'CONFIG_PACKAGE_ATH_SPECTRAL=y' .config
           grep -Fx 'CONFIG_PACKAGE_ATH_DEBUG=y' .config
       - name: Build
         run: |
@@ -64,8 +63,7 @@ jobs:
           path: |
             source/bin/packages/**/spectrald*.apk
             source/bin/packages/**/luci-app-spectral*.apk
-          if-no-files-found: error
- .config
+          if-no-files-found: error .config
           grep -Fx 'CONFIG_PACKAGE_ATH_SPECTRAL=y' .config
           grep -Fx 'CONFIG_PACKAGE_ATH_DEBUG=y' .config
       - name: Build
