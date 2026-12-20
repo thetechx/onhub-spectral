@@ -27,43 +27,7 @@ jobs:
           cp ../onhub.config .config
           make defconfig
           grep -E '^(CONFIG_TARGET|CONFIG_PACKAGE_ATH|CONFIG_PACKAGE_MAC80211_DEBUGFS)' .config
-          grep -E '^CONFIG_TARGET_(DEVICE_)?ipq806x_chromium_DEVICE_asus_onhub=y          grep -Fx 'CONFIG_PACKAGE_ATH_SPECTRAL=y' .config
-          grep -Fx 'CONFIG_PACKAGE_ATH_DEBUG=y' .config
-      - name: Build
-        run: |
-          cd source
-          make download -j8
-          make -j"$(nproc)" || make -j1 V=s
-      - name: Upload firmware
-        uses: actions/upload-artifact@v4
-        with:
-          name: onhub-spectral-firmware
-          path: |
-            source/bin/targets/ipq806x/chromium/*onhub*
-            source/bin/targets/ipq806x/chromium/sha256sums
-            source/.config
-          include-hidden-files: true
-          if-no-files-found: error
-
-      - name: Build spectral frontend for OnHub
-        run: |
-          git clone --depth 1 https://github.com/fmu/openwrt-spectral.git spectral-src
-          cd source
-          mkdir -p package/onhub-spectral
-          cp -a ../spectral-src/packages/spectrald ../spectral-src/packages/luci-app-spectral package/onhub-spectral/
-          printf '\nCONFIG_PACKAGE_spectrald=m\nCONFIG_PACKAGE_luci-app-spectral=m\n' >> .config
-          make defconfig
-          grep -Fx 'CONFIG_PACKAGE_spectrald=m' .config
-          grep -Fx 'CONFIG_PACKAGE_luci-app-spectral=m' .config
-          make package/onhub-spectral/spectrald/compile package/onhub-spectral/luci-app-spectral/compile -j2 V=s
-      - name: Upload frontend packages
-        uses: actions/upload-artifact@v4
-        with:
-          name: onhub-spectral-frontend
-          path: |
-            source/bin/packages/**/spectrald*.apk
-            source/bin/packages/**/luci-app-spectral*.apk
-          if-no-files-found: error .config
+          grep -E '^CONFIG_TARGET_(DEVICE_)?ipq806x_chromium_DEVICE_asus_onhub=y$' .config
           grep -Fx 'CONFIG_PACKAGE_ATH_SPECTRAL=y' .config
           grep -Fx 'CONFIG_PACKAGE_ATH_DEBUG=y' .config
       - name: Build
