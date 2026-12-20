@@ -56,10 +56,13 @@ jobs:
           from pathlib import Path
           p = Path("package/onhub-spectral/spectrald/src/spectrald.c")
           s = p.read_text()
+          s = s.replace("2452, 2457, 2462, 2467, 2472", "2452, 2457, 2462")
           start = s.index("static void scan_cb(")
           end = s.index("static void second_cb(", start)
           fn = r'''static void scan_cb(struct uloop_timeout *t)
           {
+              static int failures;
+              if (!S.running) failures = 0;
               if (S.running && S.mode == MODE_SWEEP &&
                   now_ms() - S.last_scan_ms >= SWEEP_DWELL_MS) {
                   char cmd[256];
@@ -68,15 +71,22 @@ jobs:
                            IW_PATH, S.ifname, freq);
                   int status = system(cmd);
                   if (status != 0) {
-                      set_error("retune failed at %d MHz (status %d)", freq, status);
-                      stop_scan();
-                  } else {
-                      S.scan_freq = freq;
-                      S.last_scan_ms = now_ms();
-                      if (++S.freq_idx >= S.nfreqs) {
-                          S.freq_idx = 0;
-                          S.sweep_cycles++;
+                      fprintf(stderr, "spectrald: skipping unavailable %d MHz (status %d)\n", freq, status);
+                      if (++failures >= S.nfreqs) {
+                          set_error("all sweep frequencies failed");
+                          stop_scan();
+                          failures = 0;
+                          uloop_timeout_set(t, SCAN_INTERVAL_MS);
+                          return;
                       }
+                  } else {
+                      failures = 0;
+                      S.scan_freq = freq;
+                  }
+                  S.last_scan_ms = now_ms();
+                  if (++S.freq_idx >= S.nfreqs) {
+                      S.freq_idx = 0;
+                      S.sweep_cycles++;
                   }
               }
               uloop_timeout_set(t, SCAN_INTERVAL_MS);
@@ -87,7 +97,7 @@ jobs:
           p = Path("package/onhub-spectral/spectrald/Makefile")
           s = p.read_text()
           assert "PKG_RELEASE:=3" in s
-          p.write_text(s.replace("PKG_RELEASE:=3", "PKG_RELEASE:=5"))
+          p.write_text(s.replace("PKG_RELEASE:=3", "PKG_RELEASE:=6"))
           PY
           printf '\nCONFIG_PACKAGE_spectrald=m\nCONFIG_PACKAGE_luci-app-spectral=m\n' >> .config
           make defconfig
